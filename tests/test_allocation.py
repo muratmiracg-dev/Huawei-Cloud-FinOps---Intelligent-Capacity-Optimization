@@ -61,6 +61,34 @@ class AllocationTests(unittest.TestCase):
         self.assertTrue(valid)
         self.assertEqual(missing, [])
 
+    def test_tag_values_count_for_allocation_and_coverage(self):
+        # Tag governance accepted these tags, yet allocation and coverage read only the
+        # inventory fields and reported the resource as unallocated.
+        tagged = resource(
+            resource_id="tagged",
+            owner="",
+            cost_center="",
+            product="",
+            tags={"owner": "data", "cost-center": "CC-200", "product": "Insights"},
+        )
+        self.assertTrue(tag_compliance(tagged)[0])
+        self.assertEqual(allocation_coverage([resource(), tagged]), 100)
+        self.assertEqual(
+            allocation_by([resource(), tagged], "product"),
+            {"Commerce": 100.0, "Insights": 100.0},
+        )
+        self.assertEqual(allocation_by([tagged], "cost_center"), {"CC-200": 100.0})
+
+    def test_inventory_field_wins_over_tag(self):
+        item = resource(product="Commerce", tags={"product": "Other"})
+        self.assertEqual(allocation_by([item], "product"), {"Commerce": 100.0})
+
+    def test_untagged_resource_stays_unallocated_and_flagged(self):
+        item = resource(product="", tags={"product": "  "})
+        self.assertEqual(allocation_by([item], "product"), {"unallocated": 100.0})
+        self.assertEqual(allocation_coverage([item]), 0)
+        self.assertEqual(tag_compliance(item), (False, ["product"]))
+
 
 if __name__ == "__main__":
     unittest.main()

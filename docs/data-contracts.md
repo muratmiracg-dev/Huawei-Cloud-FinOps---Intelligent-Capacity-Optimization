@@ -28,7 +28,7 @@ Grain: one row per billable or capacity-relevant resource.
 | `attached` | boolean | Yes | Dependency state; accepted values are `true`/`false`, `yes`/`no`, `y`/`n`, or `1`/`0` (case-insensitive) |
 | `schedule` | string | Yes | 24x7 or approved schedule |
 | `criticality` | string | Yes | low, standard, high, mission-critical |
-| `tags_json` | JSON object | Yes | Additional tag evidence |
+| `tags_json` | JSON object | Yes | Additional tag evidence; `owner`, `cost-center`, `environment` and `product` tags fill an empty inventory field for allocation, coverage, budgets and tag governance |
 
 ## `costs.csv`
 
