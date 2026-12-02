@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections.abc import Sequence
 
 from finops.models import Budget, BudgetStatus, CloudResource, CostRecord
+from finops.services.allocation import attribute_value
 from finops.services.forecast import (
     first_month_completion_ratio,
     forecast_monthly_series,
@@ -18,10 +19,9 @@ from finops.services.forecast import (
 def _matches(resource: CloudResource, budget: Budget) -> bool:
     if budget.scope_type == "all":
         return True
-    value = getattr(resource, budget.scope_type, "")
-    if hasattr(value, "value"):
-        value = value.value
-    return str(value) == budget.scope_value
+    if not hasattr(resource, budget.scope_type):
+        return False
+    return attribute_value(resource, budget.scope_type) == budget.scope_value.strip()
 
 
 def budget_coverage(

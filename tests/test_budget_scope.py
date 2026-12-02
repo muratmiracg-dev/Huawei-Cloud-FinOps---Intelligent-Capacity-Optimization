@@ -114,6 +114,27 @@ class BudgetScopeAttributionTests(unittest.TestCase):
         self.assertEqual(statuses[0].forecast_cost, 0.0)
         self.assertEqual(statuses[0].status, "healthy")
 
+    def test_product_budget_includes_resources_tagged_with_the_product(self):
+        # The "ml" resource carries its product only as a tag, which tag governance
+        # accepts; its spend must still count against the Insights budget.
+        resources = [
+            self.resources[0],
+            resource(
+                resource_id="ml",
+                product="",
+                tags={"product": "Insights"},
+                monthly_cost=100,
+            ),
+        ]
+        statuses = _by_name(evaluate_budgets(resources, self.costs, self.budgets))
+        self.assertGreater(statuses["Insights"].month_to_date_cost, 0)
+        self.assertEqual(
+            statuses["Insights"].month_to_date_cost,
+            _by_name(evaluate_budgets(self.resources, self.costs, self.budgets))[
+                "Insights"
+            ].month_to_date_cost,
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

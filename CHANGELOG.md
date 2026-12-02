@@ -6,6 +6,12 @@ All notable changes are documented in this file.
 
 ### Fixed
 
+- Allocation, allocation coverage and budget scopes now read the same effective attribute as
+  tag governance: the inventory field, or the `owner` / `cost-center` / `environment` /
+  `product` tag when the field is empty. Tag governance already accepted the tag (so no
+  tagging action was raised), but allocation reported the resource as `unallocated`, coverage
+  and the maturity score counted it as unallocated, and product/environment budgets left its
+  spend out. The inventory field still wins when both are set. Demo outputs are unchanged.
 - A daily export that starts part-way through a month was read as a full month of
   spend for that first month. The low first point tilted the cost trend upward: flat spend
   of about 300 per month starting on 15 March forecast 370 for July. The earliest month is
